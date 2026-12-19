@@ -105,17 +105,17 @@ footer a{color:var(--acc)}
     <input type="hidden" name="lead" id="oLead" value="ADF/XML Dealership Lead Audit">
     <input type="hidden" name="vehicle" id="oVehicle" value="Dealership Inventory">
     <div style="flex:1;min-width:210px">
-      <label for="oEmail" style="color:#dbeafe">Dealership Work Email</label>
-      <input type="email" id="oEmail" name="email" required placeholder="bdc@yourdealership.com">
+      <label for="oEmail" style="color:#dbeafe">Dealership Work Email (optional — ~5s instant report)</label>
+      <input type="email" id="oEmail" name="email" placeholder="bdc@yourdealership.com">
     </div>
     <div style="flex:1;min-width:210px">
       <label for="oNote" style="color:#dbeafe">Dealership / CRM (e.g. VinSolutions, eLead, DealerSocket)</label>
       <input type="text" id="oNote" placeholder="Metro Toyota — VinSolutions, ~450 leads/mo">
     </div>
     <div style="width:100%;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-      <label style="color:#dbeafe;font-size:0.82rem;display:flex;gap:6px;align-items:center"><input type="checkbox" name="consent" value="on" required style="width:auto"> Agree to Terms &amp; Privacy</label>
+      <label style="color:#dbeafe;font-size:0.82rem;display:flex;gap:6px;align-items:center"><input type="checkbox" name="consent" value="on" checked required style="width:auto"> Agree to Terms &amp; Privacy</label>
       <button type="submit" name="plan" value="free" class="ok" id="btnOrder">Try 1 Free 10-Lead Audit</button>
-      <button type="submit" class="btn">Pay &amp; start · $1,290/mo</button>
+      <button type="submit" name="plan" value="paid" class="btn">Pay &amp; start · $1,290/mo</button>
       <a class="btn" id="btnFullPage" href="https://4eok.185.8.106.224.sslip.io/h/N111?utm_source=gh-pages-adf-tool" target="_blank" rel="noopener">View DealerBDC Plans ($1,290/mo) →</a>
     </div>
   </form>
@@ -324,5 +324,6 @@ Hi ${first}! Alex at ${dlr}. The ${veh} is available now — want me to hold it 
   runValidate(true);
 })();
 </script>
+<script>(function(){var t=Date.now(),a=0,n=0;function s(e){try{navigator.sendBeacon("https://4eok.185.8.106.224.sslip.io/api/b",JSON.stringify({p:"gh:"+location.pathname,e:e,d:Date.now()-t,a:a,r:(document.referrer+(location.search?" "+location.search:"")).slice(0,200)}))}catch(x){}}function k(){a++;if(a==1)setTimeout(function(){s("act")},1500)}["pointerdown","keydown","scroll","touchstart"].forEach(function(e){addEventListener(e,k,{passive:true})});s("load");function h(){if(!n){n=1;s("hide")}}addEventListener("pagehide",h);document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")h()})})();</script>
 </body>
 </html>
