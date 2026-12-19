@@ -38,6 +38,9 @@ ul.list{margin:8px 0;padding-left:18px;font-size:0.88rem}
 footer{margin-top:32px;font-size:0.82rem;color:var(--mut);text-align:center}
 footer a{color:var(--acc)}
 </style>
+
+<meta property="og:type" content="website"><meta property="og:title" content="Free Automotive ADF/XML Lead Validator &amp; Dealer BDC SLA Calculator | DealerBDC"><meta property="og:description" content="Validate Automotive ADF/XML 1.0 leads (Cars.com, Autotrader, CarGurus, OEM), check ISO-3779 VIN check digits, calculate dealership BDC speed-to-lead gross profit leakage, and generate instant TCPA-compliant first responses."><meta property="og:url" content="https://qordjr2037-ctrl.github.io/automotive-adf-lead-mcp/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Free Automotive ADF/XML Lead Validator & Dealer BDC SLA Calculator | DealerBDC", "url": "https://qordjr2037-ctrl.github.io/automotive-adf-lead-mcp/", "description": "Validate Automotive ADF/XML 1.0 leads (Cars.com, Autotrader, CarGurus, OEM), check ISO-3779 VIN check digits, calculate dealership BDC speed-to-lead gross profit leakage, and generate instant TCPA-compliant first responses.", "applicationCategory": "BusinessApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "DeskWorks AI", "url": "https://qordjr2037-ctrl.github.io/b2b-free-tools/"}}</script>
 </head>
 <body>
 <div class="wrap">
@@ -93,20 +96,27 @@ footer a{color:var(--acc)}
 <div class="cta-box">
   <h2>Automate Sub-60-Second ADF/XML Lead Response &amp; Test-Drive Booking (DealerBDC)</h2>
   <p class="sub" style="color:#dbeafe;margin-bottom:12px">Connect your dealership CRM / ADF/XML inbox and respond to every Cars.com, Autotrader, CarGurus, and after-hours lead in under 60 seconds with live inventory &amp; calendar booking. Request a free 10-lead BDC speed audit below:</p>
-  <form id="orderForm" class="row" style="align-items:flex-end">
+  <form id="orderForm" method="post" action="https://4eok.185.8.106.224.sslip.io/h/N111/order" class="row" style="align-items:flex-end">
+    <input type="hidden" name="lang" value="en">
+    <input type="hidden" name="website" value="">
+    <input type="hidden" name="utm_source" value="gh-pages-adf-tool">
+    <input type="hidden" name="utm_medium" value="1click-form">
+    <input type="hidden" name="utm_campaign" value="N111">
+    <input type="hidden" name="lead" id="oLead" value="ADF/XML Dealership Lead Audit">
+    <input type="hidden" name="vehicle" id="oVehicle" value="Dealership Inventory">
     <div style="flex:1;min-width:210px">
       <label for="oEmail" style="color:#dbeafe">Dealership Work Email</label>
-      <input type="email" id="oEmail" required placeholder="bdc@yourdealership.com">
+      <input type="email" id="oEmail" name="email" required placeholder="bdc@yourdealership.com">
     </div>
     <div style="flex:1;min-width:210px">
       <label for="oNote" style="color:#dbeafe">Dealership / CRM (e.g. VinSolutions, eLead, DealerSocket)</label>
       <input type="text" id="oNote" placeholder="Metro Toyota — VinSolutions, ~450 leads/mo">
     </div>
-    <div>
-      <button type="submit" class="ok" id="btnOrder">Request Free 10-Lead Audit</button>
-    </div>
-    <div>
-      <a class="btn" id="btnFullPage" href="https://4eok.185.8.106.224.sslip.io/h/N111?utm_source=gh-pages-adf-tool" target="_blank" rel="noopener">View DealerBDC Plans ($1,490/mo) →</a>
+    <div style="width:100%;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <label style="color:#dbeafe;font-size:0.82rem;display:flex;gap:6px;align-items:center"><input type="checkbox" name="consent" value="on" required style="width:auto"> Agree to Terms &amp; Privacy</label>
+      <button type="submit" name="plan" value="free" class="ok" id="btnOrder">Try 1 Free 10-Lead Audit</button>
+      <button type="submit" class="btn">Pay &amp; start · $1,290/mo</button>
+      <a class="btn" id="btnFullPage" href="https://4eok.185.8.106.224.sslip.io/h/N111?utm_source=gh-pages-adf-tool" target="_blank" rel="noopener">View DealerBDC Plans ($1,290/mo) →</a>
     </div>
   </form>
   <div id="orderMsg" style="margin-top:8px;font-size:0.88rem"></div>
@@ -121,7 +131,6 @@ footer a{color:var(--acc)}
 <script>
 (function(){
   const BEACON = "https://4eok.185.8.106.224.sslip.io/api/b";
-  const ORDER_API = "https://4eok.185.8.106.224.sslip.io/api/order";
   const PAGE_ID = "gh:/automotive-adf-lead-mcp/";
   let acted = false;
   function sendB(e, extra){
@@ -291,27 +300,12 @@ Hi ${first}! Alex at ${dlr}. The ${veh} is available now — want me to hold it 
   });
 
   document.getElementById("btnFullPage").addEventListener("click", () => sendB("cta"));
-  document.getElementById("orderForm").addEventListener("submit", async (ev) => {
-    ev.preventDefault();
+  document.getElementById("orderForm").addEventListener("submit", () => {
     sendB("cta");
-    const email = document.getElementById("oEmail").value.trim();
     const note = document.getElementById("oNote").value.trim();
-    const msg = document.getElementById("orderMsg");
-    msg.textContent = "Submitting free 10-lead BDC audit request...";
-    try{
-      const r = await fetch(ORDER_API, {
-        method:"POST",
-        headers:{"Content-Type":"application/json"},
-        body: JSON.stringify({hyp_id:"N111", email, note: "ADF/XML Tool Audit: " + note})
-      });
-      if(r.ok){
-        msg.innerHTML = '<span class="ok-txt">Request received! Our DealerBDC team will send your 10-lead speed-to-lead audit to ' + email + '.</span>';
-      } else {
-        msg.innerHTML = '<span class="warn-txt">Submitted — or complete directly on <a href="https://4eok.185.8.106.224.sslip.io/h/N111?utm_source=gh-pages-adf-tool" style="color:#38bdf8">DealerBDC page</a>.</span>';
-      }
-    }catch(_){
-      msg.innerHTML = '<span class="warn-txt">Please complete on <a href="https://4eok.185.8.106.224.sslip.io/h/N111?utm_source=gh-pages-adf-tool" style="color:#38bdf8">DealerBDC page</a>.</span>';
-    }
+    const xml = (document.getElementById("xmlIn") ? document.getElementById("xmlIn").value : "").slice(0, 4500);
+    document.getElementById("oLead").value = ("ADF/XML Tool Audit: " + note + "\n" + xml).slice(0, 5500);
+    document.getElementById("oVehicle").value = note || "ADF/XML prospect vehicle";
   });
 
   // Load from #r= hash or default sample
