@@ -104,18 +104,20 @@ footer a{color:var(--acc)}
     <input type="hidden" name="utm_campaign" value="N111">
     <input type="hidden" name="lead" id="oLead" value="ADF/XML Dealership Lead Audit">
     <input type="hidden" name="vehicle" id="oVehicle" value="Dealership Inventory">
-    <div style="flex:1;min-width:210px">
-      <label for="oEmail" style="color:#dbeafe">Dealership Work Email (optional — ~5s instant report)</label>
-      <input type="email" id="oEmail" name="email" placeholder="bdc@yourdealership.com">
+<div class="b2b-1tap-top" style="margin:0 0 8px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="submit" name="plan" value="free" style="padding:10px 16px;border:0;border-radius:8px;background:#16a34a;color:#fff;font-weight:700;font-size:14px;cursor:pointer">&#9889; 1-Tap Free 10-Lead Audit (No Email)</button><span style="font-size:12px;color:#64748b">Instant ~60s report · No email required</span></div>
+
+    <div style="width:100%;display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px">
+      
+      <button type="submit" name="plan" value="paid" class="btn">Pay &amp; start · $1,290/mo</button>
     </div>
-    <div style="flex:1;min-width:210px">
-      <label for="oNote" style="color:#dbeafe">Dealership / CRM (e.g. VinSolutions, eLead, DealerSocket)</label>
-      <input type="text" id="oNote" placeholder="Metro Toyota — VinSolutions, ~450 leads/mo">
-    </div>
+    <details style="width:100%;margin:4px 0"><summary style="cursor:pointer;font-size:12px;color:#dbeafe">Optional: dealership email &amp; CRM note (not required)</summary>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+        <details style="margin:4px 0"><summary style="cursor:pointer;font-size:12px;color:#64748b">Optional: add work email for delivery copy</summary><div style="margin-top:6px"><input type="email" id="oEmail" name="email" placeholder="bdc@yourdealership.com" style="flex:1;min-width:200px"></div></details>
+        <input type="text" id="oNote" placeholder="Metro Toyota — VinSolutions, ~450 leads/mo" style="flex:1;min-width:200px">
+      </div>
+    </details>
     <div style="width:100%;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
       <label style="color:#dbeafe;font-size:0.82rem;display:flex;gap:6px;align-items:center"><input type="checkbox" name="consent" value="on" checked required style="width:auto"> Agree to Terms &amp; Privacy</label>
-      <button type="submit" name="plan" value="free" class="ok" id="btnOrder">Try 1 Free 10-Lead Audit</button>
-      <button type="submit" name="plan" value="paid" class="btn">Pay &amp; start · $1,290/mo</button>
       <a class="btn" id="btnFullPage" href="https://4eok.185.8.106.224.sslip.io/h/N111?utm_source=gh-pages-adf-tool" target="_blank" rel="noopener">View DealerBDC Plans ($1,290/mo) →</a>
     </div>
   </form>
