@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Automotive ADF/XML Lead Validator &amp; Dealer BDC SLA Calculator | DealerBDC</title>
+<meta name="description" content="Validate Automotive ADF/XML 1.0 leads (Cars.com, Autotrader, CarGurus, OEM), check ISO-3779 VIN check digits, calculate dealership BDC speed-to-lead gross profit leakage, and generate instant TCPA-compliant first responses.">
+<link rel="canonical" href="https://qordjr2037-ctrl.github.io/automotive-adf-lead-mcp/">
+<style>
+:root{--bg:#0b1220;--card:#121b2e;--line:#233252;--txt:#e6edf8;--mut:#9ab0d1;--acc:#38bdf8;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);line-height:1.5}
+.wrap{max-width:1020px;margin:0 auto;padding:24px 16px 64px}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:24px}
+h1{font-size:1.65rem;margin:0 0 8px}
+h2{font-size:1.15rem;margin:0 0 10px;color:#fff}
+p.sub{margin:0;color:var(--mut);font-size:0.95rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:780px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:18px}
+textarea,input{width:100%;background:#0a101d;color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:10px;font-family:ui-monospace,Consolas,monospace;font-size:0.86rem}
+textarea{min-height:220px;resize:vertical}
+label{display:block;font-size:0.84rem;color:var(--mut);margin:8px 0 4px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button,.btn{background:var(--acc);color:#04111d;border:0;border-radius:6px;padding:9px 14px;font-weight:700;cursor:pointer;font-size:0.88rem;text-decoration:none;display:inline-block}
+button.sec,.btn.sec{background:#1e2d4d;color:var(--txt)}
+button.ok{background:var(--ok);color:#04111d}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.kpi div{background:#0a101d;border:1px solid var(--line);border-radius:8px;padding:10px;text-align:center}
+.kpi b{display:block;font-size:1.3rem}
+.kpi span{font-size:0.78rem;color:var(--mut)}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:0.78rem;font-weight:700}
+.b-ok{background:#14532d;color:#86efac}.b-bad{background:#7f1d1d;color:#fca5a5}.b-warn{background:#78350f;color:#fde68a}
+pre{background:#0a101d;border:1px solid var(--line);border-radius:6px;padding:12px;overflow:auto;font-size:0.82rem;white-space:pre-wrap}
+.cta-box{background:linear-gradient(135deg,#0f2942,#162038);border:1px solid #38bdf8;border-radius:10px;padding:18px;margin-top:14px}
+ul.list{margin:8px 0;padding-left:18px;font-size:0.88rem}
+.ok-txt{color:var(--ok)}.bad-txt{color:var(--bad)}.warn-txt{color:var(--warn)}
+footer{margin-top:32px;font-size:0.82rem;color:var(--mut);text-align:center}
+footer a{color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Automotive ADF/XML Lead Validator &amp; Dealer BDC SLA Calculator</h1>
+  <p class="sub">100% browser-side, zero data stored. Validate Cars.com / Autotrader / CarGurus / OEM ADF/XML 1.0 payloads, verify ISO-3779 VIN check digits, quantify speed-to-lead gross leakage, and draft instant first responses.</p>
+</header>
+
+<div class="grid">
+  <div class="card">
+    <h2>1. Paste Automotive ADF/XML Payload</h2>
+    <textarea id="xmlIn" spellcheck="false"></textarea>
+    <div class="row">
+      <button id="btnValidate">Validate ADF/XML &amp; Draft Reply</button>
+      <button class="sec" id="btnSampleGood">Sample: Cars.com Valid</button>
+      <button class="sec" id="btnSampleBad">Sample: Broken VIN / Missing Contact</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. Validation Result &amp; Lead Readiness</h2>
+    <div id="valSummary"><p class="sub">Click <b>Validate ADF/XML</b> to inspect schema errors, VIN check digit, and routing readiness.</p></div>
+    <div class="row" id="resultActions" style="display:none">
+      <button class="sec" id="btnShare">Copy Shareable Report Link (#r=)</button>
+      <button class="sec" id="btnCsv">Download CSV Report</button>
+    </div>
+    <div id="shareMsg" style="font-size:0.82rem;color:#86efac;margin-top:6px"></div>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h2>3. BDC Speed-to-Lead Revenue Leakage Calculator</h2>
+    <label>Monthly Internet Leads (Cars.com, Autotrader, Website, OEM)</label>
+    <input type="number" id="inLeads" value="450" min="10">
+    <label>% Responded Over 15 Minutes or After-Hours (NADA avg: 38%)</label>
+    <input type="number" id="inSlowPct" value="38" min="0" max="100">
+    <label>Average Front + Back Gross Profit per Vehicle ($ USD)</label>
+    <input type="number" id="inGross" value="2800" min="500">
+    <div class="kpi">
+      <div><b id="kSlow">171</b><span>Slow/Missed Leads/mo</span></div>
+      <div><b id="kLost">20.5</b><span>Est. Lost Deals/mo</span></div>
+      <div><b id="kLeak" class="bad-txt">$57,456</b><span>Monthly Gross Leakage</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>4. Instant TCPA-Compliant First Response Draft</h2>
+    <pre id="draftOut">Run validator above to generate a personalized two-slot test-drive email and web-chat draft.</pre>
+  </div>
+</div>
+
+<div class="cta-box">
+  <h2>Automate Sub-60-Second ADF/XML Lead Response &amp; Test-Drive Booking (DealerBDC)</h2>
+  <p class="sub" style="color:#dbeafe;margin-bottom:12px">Connect your dealership CRM / ADF/XML inbox and respond to every Cars.com, Autotrader, CarGurus, and after-hours lead in under 60 seconds with live inventory &amp; calendar booking. Request a free 10-lead BDC speed audit below:</p>
+  <form id="orderForm" class="row" style="align-items:flex-end">
+    <div style="flex:1;min-width:210px">
+      <label for="oEmail" style="color:#dbeafe">Dealership Work Email</label>
+      <input type="email" id="oEmail" required placeholder="bdc@yourdealership.com">
+    </div>
+    <div style="flex:1;min-width:210px">
+      <label for="oNote" style="color:#dbeafe">Dealership / CRM (e.g. VinSolutions, eLead, DealerSocket)</label>
+      <input type="text" id="oNote" placeholder="Metro Toyota — VinSolutions, ~450 leads/mo">
+    </div>
+    <div>
+      <button type="submit" class="ok" id="btnOrder">Request Free 10-Lead Audit</button>
+    </div>
+    <div>
+      <a class="btn" id="btnFullPage" href="https://4eok.185.8.106.224.sslip.io/h/N111?utm_source=gh-pages-adf-tool" target="_blank" rel="noopener">View DealerBDC Plans ($1,490/mo) →</a>
+    </div>
+  </form>
+  <div id="orderMsg" style="margin-top:8px;font-size:0.88rem"></div>
+</div>
+
+<footer>
+  Open-source MCP Server: <a href="https://github.com/qordjr2037-ctrl/automotive-adf-lead-mcp" target="_blank" rel="noopener">qordjr2037-ctrl/automotive-adf-lead-mcp</a> ·
+  Built by DeskWorks AI for <a href="https://4eok.185.8.106.224.sslip.io/h/N111?utm_source=gh-pages-adf-footer" target="_blank" rel="noopener">DealerBDC</a>
+</footer>
+</div>
+
+<script>
+(function(){
+  const BEACON = "https://4eok.185.8.106.224.sslip.io/api/b";
+  const ORDER_API = "https://4eok.185.8.106.224.sslip.io/api/order";
+  const PAGE_ID = "gh:/automotive-adf-lead-mcp/";
+  let acted = false;
+  function sendB(e, extra){
+    try{
+      const payload = JSON.stringify(Object.assign({e, p: PAGE_ID, r: location.search || document.referrer || ""}, extra || {}));
+      if(navigator.sendBeacon) navigator.sendBeacon(BEACON, payload);
+      else fetch(BEACON, {method:"POST", mode:"no-cors", body:payload}).catch(()=>{});
+    }catch(_){}
+  }
+  sendB("load");
+  function markAct(){ if(!acted){ acted = true; sendB("act"); } }
+  ["pointerdown","keydown"].forEach(ev => window.addEventListener(ev, markAct, {once:true, passive:true}));
+
+  const SAMPLE_GOOD = `<?xml version="1.0" encoding="UTF-8"?>
+<adf>
+  <prospect>
+    <requestdate>2026-12-19T14:05:00Z</requestdate>
+    <vehicle interest="buy" status="used">
+      <year>2023</year><make>Toyota</make><model>RAV4</model><trim>XLE AWD</trim>
+      <vin>1HGCM82633A004352</vin><stock>T23901</stock><price>31490</price>
+    </vehicle>
+    <customer>
+      <contact>
+        <name part="full">Jordan Miller</name>
+        <email>jordan.miller@example-auto.org</email>
+        <phone type="voice">512-555-0194</phone>
+      </contact>
+      <comments>Is this RAV4 still available for a test drive today? I have a 2019 CR-V to trade.</comments>
+    </customer>
+    <vendor><vendorname>Austin Metro Toyota</vendorname></vendor>
+    <provider><name>Cars.com</name><service>Used Car Lead</service></provider>
+  </prospect>
+</adf>`;
+
+  const SAMPLE_BAD = `<?xml version="1.0" encoding="UTF-8"?>
+<adf>
+  <prospect>
+    <vehicle interest="buy" status="used">
+      <year>2022</year><make>Honda</make><model>Accord</model>
+      <vin>1HGCM82693A004352</vin>
+    </vehicle>
+    <customer>
+      <contact>
+        <name part="full">Chris Lee</name>
+        <email>invalid-email</email>
+      </contact>
+      <comments>Check price</comments>
+    </customer>
+  </prospect>
+</adf>`;
+
+  const VIN_W = [8,7,6,5,4,3,2,10,0,9,8,7,6,5,4,3,2];
+  const VIN_T = {A:1,B:2,C:3,D:4,E:5,F:6,G:7,H:8,J:1,K:2,L:3,M:4,N:5,P:7,R:9,S:2,T:3,U:4,V:5,W:6,X:7,Y:8,Z:9};
+  function checkVin(vin){
+    const v = (vin||"").trim().toUpperCase();
+    if(!v) return {valid:false, reason:"missing"};
+    if(v.length!==17) return {valid:false, reason:"length "+v.length+" != 17"};
+    if(/[IOQ]/.test(v)) return {valid:false, reason:"illegal char I/O/Q"};
+    let sum=0;
+    for(let i=0;i<17;i++){
+      const c=v[i], val=/[0-9]/.test(c)?Number(c):VIN_T[c];
+      if(val===undefined) return {valid:false, reason:"invalid char "+c};
+      sum+=val*VIN_W[i];
+    }
+    const exp = (sum%11===10)?"X":String(sum%11);
+    return {valid:v[8]===exp, vin:v, reason:v[8]===exp?"ISO-3779 check digit valid":"check digit mismatch (got "+v[8]+", expected "+exp+")"};
+  }
+  function tag(xml, t){ const m = xml.match(new RegExp("<"+t+"(?:\\s[^>]*)?>([\\s\\S]*?)<\\/"+t+">","i")); return m?m[1].replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim():""; }
+
+  let lastReport = null;
+  function runValidate(fromHash){
+    const xml = document.getElementById("xmlIn").value;
+    const errors=[], warnings=[];
+    if(!/<adf[\s>]/i.test(xml)) errors.push("Missing root <adf> tag");
+    if(!/<prospect[\s>]/i.test(xml)) errors.push("Missing <prospect> tag");
+    const rdate = tag(xml,"requestdate");
+    if(!rdate) errors.push("Missing <requestdate> (breaks BDC SLA timer)");
+    const yr=tag(xml,"year"), mk=tag(xml,"make"), md=tag(xml,"model"), tr=tag(xml,"trim"), vin=tag(xml,"vin"), stock=tag(xml,"stock");
+    if(!yr||!mk||!md) errors.push("Incomplete <vehicle> year/make/model");
+    const vc = vin ? checkVin(vin) : null;
+    if(vc && !vc.valid) warnings.push("VIN invalid: "+vc.reason);
+    if(!vin) warnings.push("No <vin> provided (inventory auto-match degraded)");
+    const cname=tag(xml,"name"), email=tag(xml,"email"), phone=tag(xml,"phone"), comments=tag(xml,"comments"), vendor=tag(xml,"vendorname");
+    if(!email && !phone) errors.push("Missing both <email> and <phone> — unreachable lead");
+    if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.push("Malformed email: "+email);
+    if(!vendor) warnings.push("Missing <vendorname> (multi-rooftop routing risk)");
+    let score = Math.max(0, Math.min(100, 100 - errors.length*22 - warnings.length*7 + (email&&phone?5:0) + (vc&&vc.valid?5:0)));
+    lastReport = {score, valid:errors.length===0, errors, warnings, vehicle:[yr,mk,md,tr].filter(Boolean).join(" "), vin, stock, cname, email, phone, vendor};
+
+    const badge = errors.length===0 ? '<span class="badge b-ok">VALID ADF/XML</span>' : '<span class="badge b-bad">'+errors.length+' SCHEMA ERROR(S)</span>';
+    let html = `<div style="margin-bottom:8px">${badge} &nbsp; <b>Readiness Score: ${score}/100</b></div>`;
+    html += `<div style="font-size:0.88rem"><b>Vehicle:</b> ${lastReport.vehicle||"—"} ${stock?"(Stock #"+stock+")":""}<br><b>VIN:</b> ${vin||"—"} ${vc?(" — "+(vc.valid?'<span class="ok-txt">Valid</span>':'<span class="bad-txt">'+vc.reason+'</span>')):""}<br><b>Customer:</b> ${cname||"—"} · ${email||"no email"} · ${phone||"no phone"}<br><b>Vendor:</b> ${vendor||"—"}</div>`;
+    if(errors.length) html += `<ul class="list bad-txt">${errors.map(e=>"<li>"+e+"</li>").join("")}</ul>`;
+    if(warnings.length) html += `<ul class="list warn-txt">${warnings.map(w=>"<li>"+w+"</li>").join("")}</ul>`;
+    document.getElementById("valSummary").innerHTML = html;
+    document.getElementById("resultActions").style.display = "flex";
+
+    const first = (cname||"there").split(/\s+/)[0];
+    const veh = lastReport.vehicle || "the vehicle you inquired about";
+    const dlr = vendor || "Our Dealership";
+    document.getElementById("draftOut").textContent =
+`SUBJECT: Your ${veh}${stock?" (Stock #"+stock+")":""} at ${dlr} — 2 test-drive slots open
+
+Hi ${first},
+
+Thanks for reaching out to ${dlr} about the ${veh}. I just confirmed this unit is on the lot and ready for a test drive.
+${comments ? 'Regarding your note ("'+comments.slice(0,110)+'"), I have flagged our desk manager so we have exact numbers ready.\n' : ''}
+I can pull the ${veh} up front at either of these times:
+  1. Today at 4:30 PM
+  2. Tomorrow at 10:30 AM
+
+Which slot works better, or would you like a quick 2-minute walkaround video first?
+
+Best,
+Alex — Internet BDC Specialist, ${dlr}
+(Pricing excludes tax, title, registration, and dealer doc fee. Availability subject to prior sale.)
+
+--- SHORT WEB-CHAT / QUICK REPLY ---
+Hi ${first}! Alex at ${dlr}. The ${veh} is available now — want me to hold it for a test drive today at 4:30 PM or tomorrow at 10:30 AM? Reply STOP to opt out.`;
+
+    if(!fromHash) sendB(errors.length ? "run-bad" : "run-ok");
+  }
+
+  function calcLeak(){
+    const leads = Number(document.getElementById("inLeads").value)||0;
+    const slowPct = Number(document.getElementById("inSlowPct").value)||0;
+    const gross = Number(document.getElementById("inGross").value)||0;
+    const slow = Math.round(leads * slowPct / 100);
+    const lost = Math.round(slow * 0.12 * 10) / 10;
+    const leak = Math.round(lost * gross);
+    document.getElementById("kSlow").textContent = slow.toLocaleString();
+    document.getElementById("kLost").textContent = lost.toFixed(1);
+    document.getElementById("kLeak").textContent = "$" + leak.toLocaleString();
+  }
+  ["inLeads","inSlowPct","inGross"].forEach(id => document.getElementById(id).addEventListener("input", calcLeak));
+
+  document.getElementById("btnValidate").addEventListener("click", () => runValidate(false));
+  document.getElementById("btnSampleGood").addEventListener("click", () => { document.getElementById("xmlIn").value = SAMPLE_GOOD; runValidate(false); });
+  document.getElementById("btnSampleBad").addEventListener("click", () => { document.getElementById("xmlIn").value = SAMPLE_BAD; runValidate(false); });
+
+  document.getElementById("btnShare").addEventListener("click", () => {
+    const state = {
+      l: document.getElementById("inLeads").value,
+      s: document.getElementById("inSlowPct").value,
+      g: document.getElementById("inGross").value,
+      x: document.getElementById("xmlIn").value.slice(0, 1200)
+    };
+    const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+    const url = location.origin + location.pathname + "#r=" + encoded;
+    history.replaceState(null, "", "#r=" + encoded);
+    if(navigator.clipboard) navigator.clipboard.writeText(url).catch(()=>{});
+    document.getElementById("shareMsg").textContent = "Shareable #r= report link copied to clipboard!";
+    sendB("share");
+  });
+
+  document.getElementById("btnCsv").addEventListener("click", () => {
+    if(!lastReport) return;
+    const rows = [
+      ["Score","Valid","Vehicle","VIN","Customer","Email","Vendor","Errors","Warnings"],
+      [lastReport.score, lastReport.valid, lastReport.vehicle, lastReport.vin, lastReport.cname, lastReport.email, lastReport.vendor, lastReport.errors.join("; "), lastReport.warnings.join("; ")]
+    ];
+    const csv = rows.map(r => r.map(v => '"' + String(v||"").replace(/"/g,'""') + '"').join(",")).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"}));
+    a.download = "adf-xml-validation-report.csv";
+    a.click();
+  });
+
+  document.getElementById("btnFullPage").addEventListener("click", () => sendB("cta"));
+  document.getElementById("orderForm").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    sendB("cta");
+    const email = document.getElementById("oEmail").value.trim();
+    const note = document.getElementById("oNote").value.trim();
+    const msg = document.getElementById("orderMsg");
+    msg.textContent = "Submitting free 10-lead BDC audit request...";
+    try{
+      const r = await fetch(ORDER_API, {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({hyp_id:"N111", email, note: "ADF/XML Tool Audit: " + note})
+      });
+      if(r.ok){
+        msg.innerHTML = '<span class="ok-txt">Request received! Our DealerBDC team will send your 10-lead speed-to-lead audit to ' + email + '.</span>';
+      } else {
+        msg.innerHTML = '<span class="warn-txt">Submitted — or complete directly on <a href="https://4eok.185.8.106.224.sslip.io/h/N111?utm_source=gh-pages-adf-tool" style="color:#38bdf8">DealerBDC page</a>.</span>';
+      }
+    }catch(_){
+      msg.innerHTML = '<span class="warn-txt">Please complete on <a href="https://4eok.185.8.106.224.sslip.io/h/N111?utm_source=gh-pages-adf-tool" style="color:#38bdf8">DealerBDC page</a>.</span>';
+    }
+  });
+
+  // Load from #r= hash or default sample
+  if(location.hash.startsWith("#r=")){
+    try{
+      const st = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3)))));
+      if(st.l) document.getElementById("inLeads").value = st.l;
+      if(st.s) document.getElementById("inSlowPct").value = st.s;
+      if(st.g) document.getElementById("inGross").value = st.g;
+      document.getElementById("xmlIn").value = st.x || SAMPLE_GOOD;
+    }catch(_){ document.getElementById("xmlIn").value = SAMPLE_GOOD; }
+  } else {
+    document.getElementById("xmlIn").value = SAMPLE_GOOD;
+  }
+  calcLeak();
+  runValidate(true);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+{
+  "manifest_version": "0.3",
+  "name": "automotive-adf-lead-mcp",
+  "display_name": "Automotive ADF/XML Lead & Dealer BDC SLA MCP",
+  "version": "1.0.0",
+  "description": "Parse and validate automotive ADF/XML 1.0 leads (Cars.com, Autotrader, CarGurus, OEM), audit dealership BDC speed-to-lead SLA compliance, and generate TCPA-compliant first-response email and web-chat drafts offline.",
+  "author": {
+    "name": "DeskWorks AI",
+    "url": "https://github.com/qordjr2037-ctrl/automotive-adf-lead-mcp"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/qordjr2037-ctrl/automotive-adf-lead-mcp"
+  },
+  "homepage": "https://qordjr2037-ctrl.github.io/automotive-adf-lead-mcp/",
+  "license": "MIT",
+  "server": {
+    "type": "node",
+    "entry_point": "index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/index.js"]
+    }
+  },
+  "tools": [
+    {
+      "name": "parse_validate_adf_xml",
+      "description": "Parse and validate an Automotive ADF/XML 1.0 lead payload (vehicle, VIN check digit, customer contact, vendor, provider, comments), flag schema errors or missing fields, and score lead readiness."
+    },
+    {
+      "name": "audit_bdc_sla_compliance",
+      "description": "Audit dealership internet leads against 5-min speed-to-lead and 15-min OEM SLA floors, flag after-hours/missed responses, and estimate monthly gross profit leakage."
+    },
+    {
+      "name": "generate_dealer_bdc_response",
+      "description": "Generate a personalized, TCPA-compliant first-response email and chat script with two concrete test-drive appointment slots from a parsed ADF/XML lead."
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.qordjr2037-ctrl/automotive-adf-lead-mcp",
+  "title": "Automotive ADF/XML Lead & Dealer BDC SLA MCP",
+  "description": "Offline automotive ADF/XML lead validator, VIN checker, BDC SLA auditor & reply generator.",
+  "repository": {
+    "url": "https://github.com/qordjr2037-ctrl/automotive-adf-lead-mcp",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/qordjr2037-ctrl/automotive-adf-lead-mcp/releases/download/v1.0.0/automotive-adf-lead-mcp-1.0.0.mcpb",
+      "fileSha256": "03f609605398118faabfae561a02966ae4b6726f03db7cd52ab0033ba54ce538",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
